@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>저절로 모이는 가계부 - 부티살롱 by 퇴사임당</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i data-lucide="sparkles" class="logo-icon animate-spin-slow"></i>
+                <div class="logo-text">
+                    <h1 class="font-handwriting">저절로 모이는 가계부</h1>
+                    <span class="sub-brand">부티살롱 by 퇴사임당</span>
+                </div>
+            </div>
+            <div class="header-weather" id="header-weather-container">
+                <span id="weather-icon">☀️</span>
+                <span id="weather-text" class="font-handwriting">맑음</span>
+            </div>
+        </header>
+
+        <!-- Main Content (Dynamic Tab Views) -->
+        <main class="app-main">
+            
+            <!-- 1. 자산현황 대시보드 뷰 -->
+            <section id="view-assets" class="tab-view active">
+                <!-- 날씨 & 자산 요약 카드 -->
+                <div class="card weather-summary-card">
+                    <div class="weather-visual">
+                        <div class="weather-emoji-large" id="summary-weather-emoji">☀️</div>
+                        <div class="weather-message">
+                            <h3 class="font-handwriting" id="summary-weather-title">이번 달은 따사로운 햇살 가득!</h3>
+                            <p id="summary-weather-desc">지난달보다 순자산이 늘어나고 있어요. 참 잘하고 계세요!</p>
+                        </div>
+                    </div>
+                    <div class="net-worth-display">
+                        <span class="net-worth-label">우리 집 순자산</span>
+                        <div class="net-worth-amount" id="net-worth-amount">₩0</div>
+                        <div class="net-worth-change" id="net-worth-change">전월 대비 +₩0</div>
+                    </div>
+                </div>
+
+                <!-- 재무제표 형태 레이아웃 (왼쪽: 자산 / 오른쪽: 부채 및 순자산) -->
+                <div class="balance-sheet-grid">
+                    <!-- 왼쪽: 자산 그룹 -->
+                    <div class="bs-column">
+                        <div class="card bs-card">
+                            <div class="card-header-simple">
+                                <span class="card-title"><i data-lucide="wallet"></i> 내가 가진 자산</span>
+                                <span class="group-total text-blue" id="total-assets-val">₩0</span>
+                            </div>
+                            
+                            <!-- 현금 -->
+                            <div class="asset-category-group">
+                                <div class="category-header">
+                                    <span>현금 <span class="withdrawal-badge">즉시 인출 가능</span></span>
+                                    <span class="category-total" id="cat-total-cash">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-cash">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+
+                            <!-- 적금(단기) -->
+                            <div class="asset-category-group">
+                                <div class="category-header">
+                                    <span>적금 (단기 저축) <span class="withdrawal-badge badge-short">단기</span></span>
+                                    <span class="category-total" id="cat-total-saving">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-saving">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+
+                            <!-- 투자(중기) -->
+                            <div class="asset-category-group">
+                                <div class="category-header">
+                                    <span>투자 (주식/펀드) <span class="withdrawal-badge badge-medium">중기</span></span>
+                                    <span class="category-total" id="cat-total-investment">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-investment">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+
+                            <!-- 노후(장기/연금) -->
+                            <div class="asset-category-group safety-group">
+                                <div class="category-header">
+                                    <span>노후 비상금 (연금/ISA) <span class="withdrawal-badge badge-long">절대 금지 ⛔</span></span>
+                                    <span class="category-total" id="cat-total-retirement">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-retirement">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+
+                            <!-- 부동산 -->
+                            <div class="asset-category-group">
+                                <div class="category-header">
+                                    <span>부동산 / 기타 자산</span>
+                                    <span class="category-total" id="cat-total-realestate">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-realestate">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+
+                            <div class="card-footer-action">
+                                <button id="btn-show-add-asset" class="btn btn-primary btn-sm btn-round">
+                                    <i data-lucide="plus"></i> 세부 계좌 추가하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 부채 및 순자산 그룹 -->
+                    <div class="bs-column">
+                        <!-- 부채 카드 -->
+                        <div class="card bs-card bg-light-red">
+                            <div class="card-header-simple">
+                                <span class="card-title text-red"><i data-lucide="trending-down"></i> 갚아야 할 부채</span>
+                                <span class="group-total text-red" id="total-liabilities-val">₩0</span>
+                            </div>
+                            <div class="asset-category-group">
+                                <div class="category-header">
+                                    <span>대출 / 카드값 등</span>
+                                    <span class="category-total text-red" id="cat-total-liability">₩0</span>
+                                </div>
+                                <div class="asset-items-list" id="list-liability">
+                                    <!-- 동적 삽입 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 순자산 카드 -->
+                        <div class="card bs-card bg-light-violet">
+                            <div class="card-header-simple">
+                                <span class="card-title text-violet"><i data-lucide="heart"></i> 진짜 내 돈 (순자산)</span>
+                                <span class="group-total text-violet" id="total-net-val">₩0</span>
+                            </div>
+                            <p class="card-desc font-handwriting">"순자산 = 총자산 - 총부채. 흐름을 보는 것부터 시작이에요!"</p>
+                        </div>
+
+                        <!-- 순자산 흐름 그래프 -->
+                        <div class="card chart-card">
+                            <div class="card-header-simple">
+                                <span class="card-title"><i data-lucide="line-chart"></i> 순자산 흐름 추이</span>
+                                <div class="chart-filters">
+                                    <button class="chart-filter-btn active" data-period="3">3개월</button>
+                                    <button class="chart-filter-btn" data-period="6">6개월</button>
+                                    <button class="chart-filter-btn" data-period="12">1년</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="net-worth-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 통계 뷰 -->
+            <section id="view-stats" class="tab-view">
+                <div class="stats-container">
+                    <div class="card stats-header-card">
+                        <div class="card-header-simple">
+                            <span class="card-title"><i data-lucide="pie-chart"></i> 이번 달 흐름 분석</span>
+                            <div class="stats-toggle">
+                                <button class="stats-toggle-btn active" data-type="expense">지출</button>
+                                <button class="stats-toggle-btn" data-type="income">수입</button>
+                            </div>
+                        </div>
+                        <p class="stats-period-info font-handwriting" id="stats-period-text">기간: 7월 25일 ~ 8월 24일</p>
+                    </div>
+
+                    <div class="stats-layout-grid">
+                        <!-- 파이차트 카드 -->
+                        <div class="card chart-pie-card">
+                            <div class="pie-chart-wrapper">
+                                <canvas id="stats-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 카테고리별 상세 내역 -->
+                        <div class="card stats-details-card">
+                            <h3 class="card-inner-title font-handwriting" id="stats-details-title">카테고리별 지출 금액</h3>
+                            <div class="stats-list" id="stats-category-list">
+                                <!-- 동적 삽입 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 가계부 뷰 -->
+            <section id="view-ledger" class="tab-view">
+                <!-- 예산 집중 관리 카드 -->
+                <div class="card focus-budget-card" id="focus-budget-card">
+                    <div class="budget-info-row">
+                        <div class="budget-text-group">
+                            <span class="budget-label font-handwriting">이번 달 가장 줄이고 싶은 항목 집중 관리 ✨</span>
+                            <h2 class="budget-highlight" id="budget-focus-title">식비 150,000원 남았어요</h2>
+                        </div>
+                        <div class="budget-progress-circle-wrap">
+                            <div class="budget-progress-text" id="budget-percent-text">100%</div>
+                        </div>
+                    </div>
+                    <div class="budget-progress-bar-bg">
+                        <div class="budget-progress-bar-fill" id="budget-progress-bar" style="width: 100%;"></div>
+                    </div>
+                    <p class="budget-cheering-msg font-handwriting" id="budget-message">조금만 더 조절해보아요! 😊</p>
+                </div>
+
+                <!-- 거래 등록 폼 카드 -->
+                <div class="card transaction-input-card">
+                    <div class="card-header-simple">
+                        <span class="card-title font-handwriting" style="font-size: 1.3rem;"><i data-lucide="pen-tool"></i> 오늘의 기록 남기기</span>
+                    </div>
+
+                    <!-- 3개 구분 버튼 -->
+                    <div class="tx-type-buttons">
+                        <button class="tx-type-btn active" data-type="expense">지출 💸</button>
+                        <button class="tx-type-btn" data-type="income">수입 💰</button>
+                        <button class="tx-type-btn" data-type="transfer">이체 🔁</button>
+                    </div>
+
+                    <form id="form-transaction" class="ledger-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tx-date">날짜</label>
+                                <input type="date" id="tx-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-amount">금액 (원)</label>
+                                <input type="number" id="tx-amount" placeholder="얼마인가요?" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" id="group-source-asset">
+                                <label id="label-source-asset" for="tx-source-asset">출금 통장/카드</label>
+                                <select id="tx-source-asset" required>
+                                    <option value="" disabled selected>계좌를 선택하세요</option>
+                                    <!-- 동적 삽입 -->
+                                </select>
+                            </div>
+                            <div class="form-group hidden" id="group-target-asset">
+                                <label for="tx-target-asset">입금 통장</label>
+                                <select id="tx-target-asset">
+                                    <option value="" disabled selected>계좌를 선택하세요</option>
+                                    <!-- 동적 삽입 -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" id="group-category">
+                                <label for="tx-category">분류</label>
+                                <select id="tx-category" required>
+                                    <!-- 동적 삽입 -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-memo">메모</label>
+                                <input type="text" id="tx-memo" placeholder="어디에 썼는지 살짝 남겨주세요">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg btn-round">
+                            <i data-lucide="check"></i> 기입하기
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 거래 내역 필터 및 목록 -->
+                <div class="card history-card">
+                    <div class="card-header-simple">
+                        <span class="card-title"><i data-lucide="history"></i> 가계부 거래 내역</span>
+                        <div class="history-filters">
+                            <select id="filter-history-type" class="select-sm">
+                                <option value="all">전체보기</option>
+                                <option value="expense">지출만</option>
+                                <option value="income">수입만</option>
+                                <option value="transfer">이체만</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="history-list" id="ledger-history-list">
+                        <!-- 동적 삽입 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 더보기 뷰 -->
+            <section id="view-more" class="tab-view">
+                <!-- 집중 관리 및 설정 카드 -->
+                <div class="card setting-card">
+                    <div class="card-header-simple">
+                        <span class="card-title"><i data-lucide="settings"></i> 가계부 운영 규칙 설정</span>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">시작 화면 설정</span>
+                            <span class="setting-desc">앱을 켤 때 처음 보일 화면을 선택합니다.</span>
+                        </div>
+                        <div class="setting-action">
+                            <select id="setting-start-tab" class="select-sm">
+                                <option value="assets">자산현황 대시보드</option>
+                                <option value="ledger">오늘 가계부 입력</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">월급일 설정 (기준일)</span>
+                            <span class="setting-desc">한 달 주기의 시작 기준일이 됩니다. (다음 달 전날까지 계산)</span>
+                        </div>
+                        <div class="setting-action flex-row-align">
+                            <input type="number" id="setting-payday" min="1" max="28" style="width: 70px; text-align: center;" class="input-sm">
+                            <span class="unit-text">일</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-item border-top">
+                        <div class="setting-info">
+                            <span class="setting-label">집중 관리 항목 예산</span>
+                            <span class="setting-desc">이번 달 가장 줄이고 싶은 항목 1개의 예산을 설정합니다.</span>
+                        </div>
+                        <div class="setting-action flex-col-align">
+                            <select id="setting-budget-category" class="select-sm margin-bottom-xs">
+                                <!-- 동적 지출 카테고리 삽입 -->
+                            </select>
+                            <div class="flex-row-align">
+                                <input type="number" id="setting-budget-amount" placeholder="예산 입력" style="width: 120px;" class="input-sm">
+                                <span class="unit-text">원</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 카테고리 관리 카드 -->
+                <div class="card category-mgmt-card">
+                    <div class="card-header-simple">
+                        <span class="card-title"><i data-lucide="tags"></i> 우리 집만의 카테고리 편집</span>
+                    </div>
+                    <p class="card-desc font-handwriting">"엄마 마음 편한대로 이름을 붙여 사용해보세요."</p>
+                    
+                    <div class="category-tabs">
+                        <button class="cat-tab-btn active" data-type="expense">지출 분류</button>
+                        <button class="cat-tab-btn" data-type="income">수입 분류</button>
+                    </div>
+
+                    <div class="category-mgmt-content">
+                        <!-- 리스트 -->
+                        <div class="category-tags-container" id="category-tags-list">
+                            <!-- 동적 삽입 -->
+                        </div>
+                        
+                        <!-- 추가 폼 -->
+                        <form id="form-add-category" class="category-add-form">
+                            <input type="text" id="new-category-name" placeholder="새 분류 이름 입력" required class="input-sm">
+                            <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="plus"></i> 추가</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 데이터 백업, 공유 & 초기화 카드 -->
+                <div class="card data-card">
+                    <div class="card-header-simple">
+                        <span class="card-title text-violet"><i data-lucide="share-2"></i> 대표님 코칭 공유 & 데이터 관리</span>
+                    </div>
+                    <p class="card-desc font-handwriting">"부티살롱 대표님에게 내 자산현황 코칭을 받기 위해 데이터를 복사하거나 불러올 수 있습니다."</p>
+                    
+                    <div class="data-actions-grid">
+                        <div class="data-action-box">
+                            <h4>데이터 내보내기 (공유용)</h4>
+                            <p>현재 기기에 저장된 가계부 데이터를 텍스트 코드로 복사합니다.</p>
+                            <button id="btn-export-data" class="btn btn-secondary btn-block btn-sm">
+                                <i data-lucide="copy"></i> 데이터 코드 복사하기
+                            </button>
+                        </div>
+                        <div class="data-action-box">
+                            <h4>데이터 가져오기</h4>
+                            <p>공유받은 가계부 데이터 텍스트 코드를 붙여넣어 덮어씁니다.</p>
+                            <textarea id="import-data-text" placeholder="여기에 데이터 코드를 붙여넣으세요..." class="margin-bottom-sm"></textarea>
+                            <button id="btn-import-data" class="btn btn-primary btn-block btn-sm">
+                                <i data-lucide="download"></i> 데이터 불러오기
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="danger-zone-border">
+                        <h4 class="text-red">위험 구역</h4>
+                        <p>모든 데이터가 삭제되며 처음 상태로 되돌아갑니다. 지워진 데이터는 복구할 수 없습니다.</p>
+                        <button id="btn-reset-data" class="btn btn-danger btn-sm margin-top-sm">
+                            <i data-lucide="trash-2"></i> 전체 데이터 초기화
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 하단 네비게이션 탭 바 -->
+        <nav class="app-tab-bar" id="tab-bar">
+            <button class="tab-item active" data-target="assets">
+                <i data-lucide="line-chart"></i>
+                <span>자산현황</span>
+            </button>
+            <button class="tab-item" data-target="stats">
+                <i data-lucide="pie-chart"></i>
+                <span>소비통계</span>
+            </button>
+            <button class="tab-item" data-target="ledger">
+                <i data-lucide="calendar"></i>
+                <span>가계부</span>
+            </button>
+            <button class="tab-item" data-target="more">
+                <i data-lucide="more-horizontal"></i>
+                <span>더보기</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 세부 자산 계좌 추가 모달 -->
+    <div class="modal-backdrop hidden" id="modal-add-asset">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="font-handwriting" style="font-size: 1.5rem;"><i data-lucide="wallet"></i> 새 계좌/자산 등록</h3>
+                <button class="btn-close-modal" id="btn-close-asset-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-modal-add-asset" class="modal-form">
+                <div class="form-group">
+                    <label for="asset-name">계좌/자산 이름</label>
+                    <input type="text" id="asset-name" placeholder="예: 국민은행 비상금, 우리투자 IRP, 현대카드" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="asset-type">자산 구분</label>
+                        <select id="asset-type" required>
+                            <option value="cash">현금 (즉시 인출)</option>
+                            <option value="saving">적금 (단기 저축)</option>
+                            <option value="investment">투자 (주식, ETF, 펀드 등)</option>
+                            <option value="retirement">노후 비상금 (IRP, 연금저축, ISA 등)</option>
+                            <option value="realestate">부동산 / 실물 자산</option>
+                            <option value="liability">부채 (대출, 마이너스 통장, 카드값)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="asset-balance">초기 잔액 (원)</label>
+                        <input type="number" id="asset-balance" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-asset-modal">취소</button>
+                    <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> 등록하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 온보딩 가이드 모달 -->
+    <div class="modal-backdrop hidden" id="modal-onboarding">
+        <div class="onboarding-modal-content">
+            <!-- 1단계: 웰컴 -->
+            <div class="onboarding-step" id="onboarding-step-1">
+                <div class="onboarding-header-visual">🌸</div>
+                <h2 class="font-handwriting">반가워요, 부티살롱 멤버님!</h2>
+                <p class="onboarding-desc">
+                    돈 때문에 힘들어하는 모든 엄마들에게 — 흐름만 보여도 한 발 다가선 거예요.<br>
+                    <strong>"저절로 모이는 가계부"</strong>가 멤버님의 든든한 동반자가 되어 드릴게요.
+                </p>
+                <div class="onboarding-form-box">
+                    <label for="ob-payday">한 달 기준이 되는 <strong>월급일(기준일)</strong>을 알려주세요:</label>
+                    <div class="flex-row-center margin-top-xs">
+                        <input type="number" id="ob-payday" min="1" max="28" value="25" class="input-lg text-center" style="width: 80px;">
+                        <span class="unit-text" style="font-size: 1.1rem; margin-left: 5px;">일</span>
+                    </div>
+                    <p class="help-text">예: 25일 설정 시, 매월 25일부터 다음 달 24일까지를 한 달 소비 기간으로 자동 계산합니다.</p>
+                </div>
+                <div class="onboarding-actions">
+                    <button class="btn btn-primary btn-block btn-lg btn-round btn-ob-next" data-step="1">
+                        다음 단계로 가기 <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2단계: 첫 자산 등록 -->
+            <div class="onboarding-step hidden" id="onboarding-step-2">
+                <div class="onboarding-header-visual">🏦</div>
+                <h2 class="font-handwriting">첫 자산을 등록해볼까요?</h2>
+                <p class="onboarding-desc">
+                    자산이 텅 빈 상태에서 시작하지 않도록, 자주 쓰시는 계좌나 지갑을 하나 적어주세요.
+                    (나중에 더보기나 자산 탭에서 언제든 추가할 수 있어요!)
+                </p>
+                <div class="onboarding-form-box">
+                    <div class="form-group">
+                        <label for="ob-asset-name">자산 이름</label>
+                        <input type="text" id="ob-asset-name" value="국민은행 급여통장" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ob-asset-type">자산 구분</label>
+                            <select id="ob-asset-type" required>
+                                <option value="cash">현금 (즉시 인출)</option>
+                                <option value="saving">적금 (단기 저축)</option>
+                                <option value="investment">투자 (주식, ETF)</option>
+                                <option value="retirement">노후 비상금 (연금/IRP)</option>
+                                <option value="realestate">부동산</option>
+                                <option value="liability">부채 (대출/카드값)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ob-asset-balance">현재 잔액 (원)</label>
+                            <input type="number" id="ob-asset-balance" value="1500000" placeholder="0" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="onboarding-actions flex-row-align">
+                    <button class="btn btn-secondary btn-lg btn-round btn-ob-prev" data-step="2">이전</button>
+                    <button class="btn btn-primary btn-lg btn-round btn-ob-next flex-fill" data-step="2">
+                        마지막 단계로 <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3단계: 시작하기 가이드 -->
+            <div class="onboarding-step hidden" id="onboarding-step-3">
+                <div class="onboarding-header-visual">☀️</div>
+                <h2 class="font-handwriting">돈을 지배하는 엄마가 될 준비 완료!</h2>
+                <p class="onboarding-desc font-handwriting" style="font-size: 1.2rem; color: var(--primary);">
+                    "공격적인 투자 없이도 흐름만으로 안정적인 상위 10% 자산 만들기, 부티살롱과 함께 시작해요."
+                </p>
+                <div class="onboarding-guide-list">
+                    <div class="guide-item">
+                        <span class="guide-num">1</span>
+                        <p><strong>자산 대시보드</strong>에서 왼쪽(자산)과 오른쪽(부채)의 균형을 수시로 확인하며 순자산 흐름을 관찰하세요.</p>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-num">2</span>
+                        <p><strong>가계부</strong> 탭에서 수입, 지출, 이체를 매일 가볍게 기록해보세요. 계좌 잔액이 실시간으로 늘고 줄어듭니다.</p>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-num">3</span>
+                        <p><strong>예산 집중 관리</strong>를 활용해 이번 달 가장 아끼고 싶은 카테고리 딱 1개에만 포커스를 맞춰보세요!</p>
+                    </div>
+                </div>
+                <div class="onboarding-actions">
+                    <button class="btn btn-primary btn-block btn-lg btn-round" id="btn-ob-complete">
+                        가계부 시작하기 🎉
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
